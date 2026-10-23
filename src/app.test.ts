@@ -64,7 +64,12 @@ async function requestApp(
   });
 
   const chunks: Buffer[] = [];
+  // Express re-parents `res` onto http.ServerResponse.prototype, so once the
+  // stream finishes, autoDestroy would run OutgoingMessage.destroy — which on
+  // Node >= 24 reads internal fields (outputData) only a real ServerResponse
+  // owns. The mock never needs destroying; keep its lifecycle at `finish`.
   const res = new Writable({
+    autoDestroy: false,
     write(chunk, _encoding, callback) {
       chunks.push(Buffer.from(chunk));
       callback();
