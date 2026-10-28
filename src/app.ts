@@ -45,7 +45,7 @@ export function buildApp(fs: FartherShoreInstance): express.Express {
     next();
   });
 
-  // Strict by default: every request is verified fail-closed, and the middleware
+  // Verification is mandatory: every request is verified fail-closed, and the middleware
   // STRIPS every inbound x-fs-* header before the handler runs — so the verified
   // req.fartherShore context is the only identity source a handler can read.
   app.use(fs.middleware());

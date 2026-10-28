@@ -42,10 +42,9 @@ FartherShore scaffold and transport-mode docs assume. Set `PORT` to override it.
   scope binds bootstrap, request verification, health, and metering to that
   backend instead of granting the deployment access to every backend in the
   business.
-- Verification is strict by default. Missing, invalid, or mismatched gateway
-  signatures fail closed; never set `{ always: false }` for a production
-  deployment. Keep the origin URL unadvertised — the gateway is the only
-  intended caller.
+- Verification is mandatory. Missing, invalid, or mismatched gateway
+  signatures always fail closed; there is no option to turn it off. Keep the
+  origin URL unadvertised — the gateway is the only intended caller.
 
 ## FartherShore Loop
 
