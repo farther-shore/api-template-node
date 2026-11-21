@@ -12,11 +12,11 @@ npm install
 npm run dev
 ```
 
-Set `FS_RUNTIME_TOKEN` in the environment before running against a real
+Set `FS_SECRET_KEY` in the environment before running against a real
 FartherShore gateway. `FS_CORE_URL` is optional and normally unnecessary because
-the runtime token bootstrap discovers the correct platform URLs.
+the secret key bootstrap discovers the correct platform URLs.
 
-`FS_RUNTIME_TOKEN` is host configuration, not a file: mint it once and set it
+`FS_SECRET_KEY` is host configuration, not a file: mint it once and set it
 as an environment variable on your cloud instance (your host's env-var
 settings, `docker run --env`, or your platform's secrets manager). Never
 commit it or keep it in a local dotenv file.
@@ -30,13 +30,13 @@ Build and run this service on any Docker host:
 
 ```sh
 docker build -t my-business-api .
-docker run -p 3000:3000 --env FS_RUNTIME_TOKEN=fsrt_... my-business-api
+docker run -p 3000:3000 --env FS_SECRET_KEY=fsrt_... my-business-api
 ```
 
 The service listens on `PORT`, defaulting to **3000** — the port the
 FartherShore scaffold and transport-mode docs assume. Set `PORT` to override it.
 
-## Runtime-token notes
+## Secret-key notes
 
 - This template serves one logical backend, so use a backend-scoped token. The
   scope binds bootstrap, request verification, health, and metering to that
@@ -59,17 +59,17 @@ FartherShore scaffold and transport-mode docs assume. Set `PORT` to override it.
      --format json
    ```
 
-2. Mint a backend-scoped runtime token. The token is shown once, so capture it
+2. Mint a backend-scoped secret key. The token is shown once, so capture it
    directly into your host's secret manager and never commit or log it:
 
    ```sh
-   farthershore backend tokens create <business> \
+   farthershore backend keys create <business> \
      --backend <backend-id> \
      --kind live \
      --format json
    ```
 
-3. Set `FS_RUNTIME_TOKEN` on your host. Set `FS_CORE_URL` when the deployment
+3. Set `FS_SECRET_KEY` on your host. Set `FS_CORE_URL` when the deployment
    targets a non-production Farther Shore environment, then deploy or restart
    the service. Startup binds the port first, then calls `fs.ready(app)`, which
    bootstraps the backend, reconciles routes, and reports the replica ready. A

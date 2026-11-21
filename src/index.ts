@@ -2,7 +2,7 @@ import { initFromEnv } from "@farthershore/backend";
 import { buildApp } from "./app.js";
 import { bootstrapFailureMessage, resolvePort } from "./startup.js";
 
-// Reporting needs FS_RUNTIME_TOKEN: without it `ctx.report()` has nothing to
+// Reporting needs FS_SECRET_KEY: without it `ctx.report()` has nothing to
 // sign with, and an unmetered request is unbilled revenue. Without this
 // check the process starts happily and then returns a bare 500 on every
 // metered route, with nothing in the response explaining why. That is the
@@ -11,10 +11,10 @@ import { bootstrapFailureMessage, resolvePort } from "./startup.js";
 //
 // Fail fast in production the way the platform's own services do; warn in
 // development so `npm run dev` and the tests still work unconfigured.
-if (!process.env.FS_RUNTIME_TOKEN) {
+if (!process.env.FS_SECRET_KEY) {
   const message =
-    "FS_RUNTIME_TOKEN is not set. Metered routes cannot sign usage reports " +
-    "and will fail. Mint one with: farthershore backend tokens create " +
+    "FS_SECRET_KEY is not set. Metered routes cannot sign usage reports " +
+    "and will fail. Mint one with: farthershore backend keys create " +
     "<business> --backend <backendId>, then set it on this host.";
   if (process.env.NODE_ENV === "production") {
     console.error(`FATAL: ${message}`);

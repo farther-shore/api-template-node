@@ -10,7 +10,7 @@ import { createDevRuntime } from "@farthershore/backend/testing";
 import { buildApp } from "./app.js";
 
 const usageEnv = {
-  FS_RUNTIME_TOKEN: "fsrt_live_test_00000000000000000000000000000000",
+  FS_SECRET_KEY: "fsrt_live_test_00000000000000000000000000000000",
 };
 
 type AppResponse = {
@@ -169,7 +169,7 @@ describe("api template app", () => {
   });
 
   it("verifies a real signed JSON request and reports custom usage", async () => {
-    process.env.FS_RUNTIME_TOKEN = usageEnv.FS_RUNTIME_TOKEN;
+    process.env.FS_SECRET_KEY = usageEnv.FS_SECRET_KEY;
     const runtime = createDevRuntime({ mode: "simulated" });
     const app = buildApp(runtime.fs);
     const body = JSON.stringify({ message: "pong" });
