@@ -30,8 +30,12 @@ Build and run this service on any Docker host:
 
 ```sh
 docker build -t my-business-api .
-docker run -p 3000:3000 --env FS_SECRET_KEY=fsrt_... my-business-api
+docker run -p 3000:3000 --env FS_SECRET_KEY my-business-api
 ```
+
+`--env FS_SECRET_KEY` with no value passes the variable through from your
+shell's environment, so the key never appears in the command line or shell
+history. On a managed host, set it in the host's secret store instead.
 
 The service listens on `PORT`, defaulting to **3000** — the port the
 FartherShore scaffold and transport-mode docs assume. Set `PORT` to override it.
