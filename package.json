@@ -1,6 +1,6 @@
 {
   "name": "api",
-  "version": "0.1.14",
+  "version": "0.1.16",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,12 +10,12 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
-    "typecheck": "../../node_modules/tsc7/bin/tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "lint": "prettier --check \"src/**/*.ts\""
   },
   "dependencies": {
-    "@farthershore/backend": "0.27.0",
+    "@farthershore/backend": "0.28.0",
     "express": "^5.2.1"
   },
   "devDependencies": {

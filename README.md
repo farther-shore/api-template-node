@@ -42,42 +42,37 @@ FartherShore scaffold and transport-mode docs assume. Set `PORT` to override it.
 
 ## Secret-key notes
 
-- This template serves one logical backend, so use a backend-scoped token. The
-  scope binds bootstrap, request verification, health, and metering to that
-  backend instead of granting the deployment access to every backend in the
-  business.
+- The business's default secret key works for every backend URL and every
+  environment. It is shown once, when the business is created. Use a dedicated
+  key (`farthershore backend keys create`) only when you need a narrower
+  credential; see the secret keys guide.
 - Verification is mandatory. Missing, invalid, or mismatched gateway
   signatures always fail closed; there is no option to turn it off. Keep the
   origin URL unadvertised — the gateway is the only intended caller.
 
 ## FartherShore Loop
 
-1. Register the public origin and keep the returned backend id:
+The backend and its routes are declared in `business/`; the URL and the key
+are operational. The deploy guide for your host has the full sequence
+(`farthershore docs search "deploy a backend"`).
+
+1. Allocate the service's public HTTPS URL on your host, then bind it to the
+   backend your `business/` program declares:
 
    ```sh
-   farthershore backend create <business> \
-     --name api \
-     --transport direct \
-     --origin-url https://<host> \
-     --default \
-     --format json
+   farthershore backend list <business> --format json
+   farthershore backend bind <business> <backend> --for all --origin https://<host>
    ```
 
-2. Mint a backend-scoped secret key. The token is shown once, so capture it
-   directly into your host's secret manager and never commit or log it:
+2. Set the business's default secret key as `FS_SECRET_KEY` in your host's
+   secret store. Pipe it in or paste it into the host's own settings; never
+   put it in a command argument, a repository file or a chat.
 
-   ```sh
-   farthershore backend keys create <business> \
-     --backend <backend-id> \
-     --kind live \
-     --format json
-   ```
-
-3. Set `FS_SECRET_KEY` on your host. Set `FS_CORE_URL` when the deployment
-   targets a non-production Farther Shore environment, then deploy or restart
-   the service. Startup binds the port first, then calls `fs.ready(app)`, which
-   bootstraps the backend, reconciles routes, and reports the replica ready. A
-   bootstrap failure (for example 409 `no_backend` before step 1 has run) is
+3. Set `FS_CORE_URL` only when the deployment targets a non-production Farther
+   Shore environment, then deploy or restart the service. Startup binds the
+   port first, then calls `fs.ready(app)`, which bootstraps the backend,
+   reconciles routes, and reports the replica ready. A bootstrap failure (for
+   example 409 `no_backend` before the backend is declared and bound) is
    logged with its code and message and does NOT stop the process: `/healthz`
    stays up so the host can tell "misconfigured" from "crashed", while every
    verified route still fails closed.

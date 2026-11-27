@@ -14,8 +14,9 @@ import { bootstrapFailureMessage, resolvePort } from "./startup.js";
 if (!process.env.FS_SECRET_KEY) {
   const message =
     "FS_SECRET_KEY is not set. Metered routes cannot sign usage reports " +
-    "and will fail. Mint one with: farthershore backend keys create " +
-    "<business> --backend <backendId>, then set it on this host.";
+    "and will fail. Set the business's default secret key on this host (it " +
+    "was shown once when the business was created; `farthershore docs read " +
+    "backend/connect` covers replacing a lost one).";
   if (process.env.NODE_ENV === "production") {
     console.error(`FATAL: ${message}`);
     process.exit(1);
