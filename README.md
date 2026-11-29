@@ -44,7 +44,7 @@ FartherShore scaffold and transport-mode docs assume. Set `PORT` to override it.
 
 - The business's default secret key works for every backend URL and every
   environment. It is shown once, when the business is created. Use a dedicated
-  key (`farthershore backend keys create`) only when you need a narrower
+  key (`farthershore backends keys create`) only when you need a narrower
   credential; see the secret keys guide.
 - Verification is mandatory. Missing, invalid, or mismatched gateway
   signatures always fail closed; there is no option to turn it off. Keep the
@@ -60,8 +60,8 @@ are operational. The deploy guide for your host has the full sequence
    backend your `business/` program declares:
 
    ```sh
-   farthershore backend list <business> --format json
-   farthershore backend bind <business> <backend> --for all --origin https://<host>
+   farthershore backends list <business> --format json
+   farthershore backends bind <business> <backend> --for all --origin https://<host>
    ```
 
 2. Set the business's default secret key as `FS_SECRET_KEY` in your host's
@@ -80,7 +80,7 @@ are operational. The deploy guide for your host has the full sequence
 4. Confirm the platform sees the backend as healthy:
 
    ```sh
-   farthershore backend list <business> --format json
+   farthershore backends list <business> --format json
    ```
 
 Routes must be declared in `business/business.ts` features before subscribers
