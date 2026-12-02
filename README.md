@@ -24,6 +24,18 @@ commit it or keep it in a local dotenv file.
 The template exposes open liveness at `GET /healthz` and an example protected
 route at `POST /v1/example`.
 
+## Layout
+
+| File             | What it does                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| `src/config.ts`  | Reads every setting from the environment, in one place.                                            |
+| `src/index.ts`   | Passes the SDK its options in code, listens, then calls `fs.ready(app)`.                           |
+| `src/app.ts`     | The Express app: raw-body capture, `fs.middleware()`, and the example route behind `fs.handler()`. |
+| `src/startup.ts` | The startup log lines, kept separate so they are tested.                                           |
+
+Error answers use the SDK's constants (`ErrorCode.INVALID_JSON`), never a
+hand-typed code. `npm run lint` checks formatting and forbids `?:` ternaries.
+
 ## Deploy
 
 Build and run this service on any Docker host:
@@ -69,7 +81,8 @@ are operational. The deploy guide for your host has the full sequence
    put it in a command argument, a repository file or a chat.
 
 3. Set `FS_CORE_URL` only when the deployment targets a non-production Farther
-   Shore environment, then deploy or restart the service. Startup binds the
+   Shore environment (`src/config.ts` reads it and `src/index.ts` passes it to
+   the SDK in code), then deploy or restart the service. Startup binds the
    port first, then calls `fs.ready(app)`, which bootstraps the backend,
    reconciles routes, and reports the replica ready. A bootstrap failure (for
    example 409 `no_backend` before the backend is declared and bound) is

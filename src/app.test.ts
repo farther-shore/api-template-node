@@ -47,17 +47,20 @@ async function requestApp(
     headers?: Record<string, string>;
   },
 ): Promise<AppResponse> {
-  const bodyBuffer = body ? Buffer.from(body) : null;
-  const req = Readable.from(bodyBuffer ? [bodyBuffer] : []);
+  const requestHeaders: Record<string, string> = { host: "localhost" };
+  const bodyChunks: Buffer[] = [];
+  if (body) {
+    const bodyBuffer = Buffer.from(body);
+    bodyChunks.push(bodyBuffer);
+    requestHeaders["content-length"] = String(bodyBuffer.byteLength);
+  }
+  const req = Readable.from(bodyChunks);
   Object.assign(req, {
     method,
     url: path,
     originalUrl: path,
     headers: normalizeHeaders({
-      host: "localhost",
-      ...(bodyBuffer
-        ? { "content-length": String(bodyBuffer.byteLength) }
-        : {}),
+      ...requestHeaders,
       ...headers,
     }),
     socket: { encrypted: false },
@@ -100,9 +103,11 @@ async function requestApp(
   return await new Promise<AppResponse>((resolve, reject) => {
     res.on("finish", () => {
       const text = Buffer.concat(chunks).toString("utf8");
+      let responseBody: unknown = undefined;
+      if (text) responseBody = JSON.parse(text) as unknown;
       resolve({
         status: res.statusCode,
-        body: text ? (JSON.parse(text) as unknown) : undefined,
+        body: responseBody,
         headers: res.headers,
       });
     });

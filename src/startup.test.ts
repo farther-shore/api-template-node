@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_PORT, loadConfig, resolvePort } from "./config.js";
 import {
-  DEFAULT_PORT,
   bootstrapFailureMessage,
   describeBootstrapFailure,
-  resolvePort,
+  missingSecretKeyMessage,
 } from "./startup.js";
 
 describe("resolvePort", () => {
@@ -55,5 +55,36 @@ describe("describeBootstrapFailure", () => {
     expect(line).toContain("no_backend");
     expect(line).toContain("no backend configured");
     expect(line).toContain("/healthz");
+  });
+});
+
+describe("loadConfig", () => {
+  it("reads every setting from the environment in one place", () => {
+    expect(
+      loadConfig({
+        PORT: "8080",
+        FS_SECRET_KEY: " fsrt_test_abc ",
+        FS_CORE_URL: "https://api.example.test",
+        NODE_ENV: "production",
+      }),
+    ).toEqual({
+      port: 8080,
+      secretKey: "fsrt_test_abc",
+      apiUrl: "https://api.example.test",
+      production: true,
+    });
+    expect(loadConfig({ FS_SECRET_KEY: "" })).toEqual({
+      port: 3000,
+      secretKey: undefined,
+      apiUrl: undefined,
+      production: false,
+    });
+  });
+
+  it("warns about a missing secret key only when it is missing", () => {
+    expect(missingSecretKeyMessage(loadConfig({}))).toContain("FS_SECRET_KEY");
+    expect(
+      missingSecretKeyMessage(loadConfig({ FS_SECRET_KEY: "fsrt_test_abc" })),
+    ).toBeNull();
   });
 });

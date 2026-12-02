@@ -1,29 +1,12 @@
 // ---------------------------------------------------------------------------
-// startup.ts — the two decisions `index.ts` makes before it can serve traffic,
-// factored out so they are testable. `index.ts` itself is a module with
+// startup.ts — what `index.ts` logs before and during startup, factored out
+// so it is testable. `index.ts` itself is a module with
 // top-level `await` that binds a port, so it cannot be imported by a test.
 // ---------------------------------------------------------------------------
 
-/** Default listen port. 3000 is the documented FartherShore scaffold port. */
-export const DEFAULT_PORT = 3000;
+import { SECRET_KEY_ENV } from "@farthershore/backend";
 
-/**
- * Resolve the listen port from the environment. A malformed or out-of-range
- * `PORT` falls back to the default rather than handing `app.listen` a `NaN`
- * (which silently binds a random ephemeral port — the container then passes
- * its own health check while the platform's probe hits nothing).
- */
-export function resolvePort(
-  env: Record<string, string | undefined> = process.env,
-): number {
-  const raw = env.PORT?.trim();
-  if (!raw) return DEFAULT_PORT;
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65535) {
-    return DEFAULT_PORT;
-  }
-  return parsed;
-}
+import type { Config } from "./config.js";
 
 /**
  * Describe a startup bootstrap failure for the log.
@@ -39,13 +22,27 @@ export function describeBootstrapFailure(error: unknown): {
   code: string;
   message: string;
 } {
-  const code =
-    typeof (error as { code?: unknown })?.code === "string"
-      ? (error as { code: string }).code
-      : "bootstrap_failed";
-  const message =
-    error instanceof Error ? error.message : String(error ?? "unknown error");
+  let code = "bootstrap_failed";
+  const typed = (error as { code?: unknown } | null | undefined)?.code;
+  if (typeof typed === "string") code = typed;
+  let message = String(error ?? "unknown error");
+  if (error instanceof Error) message = error.message;
   return { code, message };
+}
+
+/**
+ * The line logged when the secret key is not set, or `null` when it is.
+ * Without the key `ctx.report()` has nothing to sign with, and an unmetered
+ * request is unbilled revenue.
+ */
+export function missingSecretKeyMessage(config: Config): string | null {
+  if (config.secretKey !== undefined) return null;
+  return (
+    `${SECRET_KEY_ENV} is not set. Metered routes cannot sign usage reports ` +
+    "and will fail. Set the business's default secret key on this host (it " +
+    "was shown once when the business was created; `farthershore docs read " +
+    "backend/connect` covers replacing a lost one)."
+  );
 }
 
 /** The single line logged when startup bootstrap fails. */

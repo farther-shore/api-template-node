@@ -1,32 +1,32 @@
-import { initFromEnv } from "@farthershore/backend";
+import {
+  initFromEnv,
+  type FartherShoreInitOptions,
+} from "@farthershore/backend";
 import { buildApp } from "./app.js";
-import { bootstrapFailureMessage, resolvePort } from "./startup.js";
+import { loadConfig } from "./config.js";
+import { bootstrapFailureMessage, missingSecretKeyMessage } from "./startup.js";
 
-// Reporting needs FS_SECRET_KEY: without it `ctx.report()` has nothing to
-// sign with, and an unmetered request is unbilled revenue. Without this
-// check the process starts happily and then returns a bare 500 on every
-// metered route, with nothing in the response explaining why. That is the
-// normal first-deploy path: the token is host configuration, so it is easy to
-// ship the image before setting it.
-//
+const config = loadConfig();
+
 // Fail fast in production the way the platform's own services do; warn in
-// development so `npm run dev` and the tests still work unconfigured.
-if (!process.env.FS_SECRET_KEY) {
-  const message =
-    "FS_SECRET_KEY is not set. Metered routes cannot sign usage reports " +
-    "and will fail. Set the business's default secret key on this host (it " +
-    "was shown once when the business was created; `farthershore docs read " +
-    "backend/connect` covers replacing a lost one).";
-  if (process.env.NODE_ENV === "production") {
-    console.error(`FATAL: ${message}`);
+// development so `npm run dev` and the tests still work unconfigured. The key
+// is host configuration, so it is easy to ship the image before setting it.
+const missingKey = missingSecretKeyMessage(config);
+if (missingKey !== null) {
+  if (config.production) {
+    console.error(`FATAL: ${missingKey}`);
     process.exit(1);
   }
-  console.warn(`WARNING: ${message}`);
+  console.warn(`WARNING: ${missingKey}`);
 }
 
-const fs = await initFromEnv();
+// Every SDK option is set here, in code, from the one config module.
+const options: FartherShoreInitOptions = {};
+if (config.secretKey !== undefined) options.secretKey = config.secretKey;
+if (config.apiUrl !== undefined) options.coreUrl = config.apiUrl;
+const fs = initFromEnv(options);
 const app = buildApp(fs);
-const port = resolvePort();
+const port = config.port;
 
 // Listen FIRST. `fs.ready()` talks to core, and core can legitimately refuse
 // (409 `no_backend` before the business has a backend row, for instance). A

@@ -1,6 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import express, { type Request, type Response } from "express";
 import {
+  ErrorCode,
   type FartherShoreInstance,
   type FartherShoreRequestContext,
   requireMember,
@@ -72,8 +73,10 @@ export function buildApp(fs: FartherShoreInstance): express.Express {
       const { memberId } = requireMember(ctx);
 
       const body = req.body as { message?: unknown } | undefined;
+      let message = "Hello";
+      if (typeof body?.message === "string") message = body.message;
       const payload = {
-        message: typeof body?.message === "string" ? body.message : "Hello",
+        message,
         // Scope per-user data on the verified member id, never a plaintext header.
         memberId,
         org: ctx.principal.org.id,
@@ -126,7 +129,7 @@ function parseVerifiedJson(
     req.body = JSON.parse(req.body.toString("utf8")) as unknown;
     next();
   } catch {
-    res.status(400).json({ error: "invalid_json" });
+    res.status(400).json({ error: ErrorCode.INVALID_JSON });
   }
 }
 
@@ -146,5 +149,6 @@ function headerValue(
 
 function planIdFromContext(ctx: FartherShoreRequestContext): string | null {
   const planId = ctx.signedContext?.compiledPlanId;
-  return typeof planId === "string" ? planId : null;
+  if (typeof planId === "string") return planId;
+  return null;
 }
