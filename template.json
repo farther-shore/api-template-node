@@ -1,0 +1,33 @@
+{
+  "name": "api-template-node",
+  "version": "0.3.0",
+  "service": {
+    "defaultName": "api",
+    "rename": [
+      {
+        "path": "package.json",
+        "match": "\"name\": \"api\"",
+        "replace": "\"name\": \"{{name}}\""
+      },
+      {
+        "path": "src/index.ts",
+        "match": "api-template-node listening",
+        "replace": "{{name}} listening"
+      }
+    ],
+    "reservedForm": "name",
+    "reservedNames": [
+      "@farthershore/backend",
+      "@types/express",
+      "@types/node",
+      "@types/supertest",
+      "eslint",
+      "express",
+      "supertest",
+      "tsx",
+      "typescript",
+      "typescript-eslint",
+      "vitest"
+    ]
+  }
+}
