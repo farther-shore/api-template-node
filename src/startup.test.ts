@@ -62,20 +62,32 @@ describe("loadConfig", () => {
   it("reads every setting from the environment in one place", () => {
     expect(
       loadConfig({
+        HOST: "127.0.0.1",
         PORT: "8080",
         FS_SECRET_KEY: " fsrt_test_abc ",
+        FS_BACKEND: "backend",
+        FS_ENVIRONMENT: "pr-42",
+        DATABASE_URL: "postgres://local/pr42",
         FS_CORE_URL: "https://api.example.test",
         NODE_ENV: "production",
       }),
     ).toEqual({
+      host: "127.0.0.1",
       port: 8080,
       secretKey: "fsrt_test_abc",
+      backend: "backend",
+      environment: "pr-42",
+      databaseUrl: "postgres://local/pr42",
       apiUrl: "https://api.example.test",
       production: true,
     });
     expect(loadConfig({ FS_SECRET_KEY: "" })).toEqual({
+      host: "127.0.0.1",
       port: 3000,
       secretKey: undefined,
+      backend: undefined,
+      environment: undefined,
+      databaseUrl: undefined,
       apiUrl: undefined,
       production: false,
     });

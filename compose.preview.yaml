@@ -1,0 +1,21 @@
+# Local isolated Postgres for testing a private backend against an existing PR environment.
+# Loopback-only bindings; never put FS_SECRET_KEY in this file.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    labels:
+      farthershore.owned: "true"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: localdev
+      POSTGRES_DB: app_preview
+    ports:
+      - "127.0.0.1:${PREVIEW_DB_PORT:-5442}:5432"
+    volumes:
+      - preview_pgdata:/var/lib/postgresql/data
+
+volumes:
+  preview_pgdata:
+    labels:
+      farthershore.owned: "true"
