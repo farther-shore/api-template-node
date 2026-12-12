@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.4.0] - Unreleased
+## [0.4.1] - 2026-12-11
+
+- Use @farthershore/backend 0.33.1.
+
+## [0.4.0] - 2026-12-10
 
 - Add `compose.preview.yaml` for isolated loopback preview database testing and `FS_BACKEND` / `FS_ENVIRONMENT` exact-identity configuration in `src/config.ts` and `.env.example`.
 
