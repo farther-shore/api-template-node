@@ -1,6 +1,6 @@
 {
   "name": "api",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,7 @@
     "lint": "prettier --check \"src/**/*.ts\" && eslint ."
   },
   "dependencies": {
-    "@farthershore/backend": "0.33.1",
+    "@farthershore/backend": "0.34.0",
     "express": "^5.2.1"
   },
   "devDependencies": {

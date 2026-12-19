@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.2] - 2026-12-18
+
+- Use @farthershore/backend 0.34.0, which reports background usage.
+
 ## [0.4.1] - 2026-12-11
 
 - Use @farthershore/backend 0.33.1.
