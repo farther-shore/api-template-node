@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
+- Use @farthershore/backend 0.36.0, which can record analytics events with `track`.
+
 ## [0.5.0] - 2026-12-25
 
 - Use @farthershore/backend 0.35.0. It needs Node.js 22.12 or later (`engines.node`).
