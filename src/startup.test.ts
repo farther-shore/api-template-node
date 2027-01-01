@@ -164,8 +164,9 @@ describe("loadConfig", () => {
   it("says a missing, empty or blank secret key is not set, and what to do", () => {
     // The same sentence in every template.
     const problem =
-      "FS_SECRET_KEY is not set. Set the business's default secret key on this host " +
-      "(it was shown once when the business was created; " +
+      "FS_SECRET_KEY is not set. Create a secret key with " +
+      "`farthershore backends keys create <business> --for all` and set it on this host " +
+      "(it is shown once; " +
       "`farthershore docs read backend/connect` covers replacing a lost one)";
     for (const env of [{}, { FS_SECRET_KEY: "" }, { FS_SECRET_KEY: " \t\n" }]) {
       expect(problemsOf(env)).toEqual([problem]);

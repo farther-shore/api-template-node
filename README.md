@@ -142,10 +142,11 @@ readiness check at `GET /readyz`.
 
 ## Secret-key notes
 
-- The business's default secret key works for every backend URL and every
-  environment. It is shown once, when the business is created. Use a dedicated
-  key (`farthershore backends keys create`) only when you need a narrower
-  credential; see the secret keys guide.
+- A business has no secret key until you create one:
+  `farthershore backends keys create <business> --for all`. It is shown once and works
+  for every backend URL and every environment. Create a dedicated key (add
+  `--env <environment>`) only when you need a narrower credential; see the
+  secret keys guide.
 - Verification is mandatory. Missing, invalid, or mismatched gateway
   signatures always fail closed; there is no option to turn it off. Keep the
   origin URL unadvertised — the gateway is the only intended caller.
@@ -164,8 +165,8 @@ are operational. The deploy guide for your host has the full sequence
    farthershore backends bind <business> <backend> --for all --origin https://<host>
    ```
 
-2. Set the business's default secret key as `FS_SECRET_KEY` in your host's
-   secret store. Pipe it in or paste it into the host's own settings; never
+2. Create a secret key (`farthershore backends keys create <business> --for all`) and
+   set it as `FS_SECRET_KEY` in your host's secret store. Pipe it in or paste it into the host's own settings; never
    put it in a command argument, a repository file or a chat.
 
 3. Set `FS_CORE_URL` only when the deployment targets a non-production Farther

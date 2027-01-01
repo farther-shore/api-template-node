@@ -12,8 +12,9 @@ const ENTRY_POINT = fileURLToPath(new URL("./index.ts", import.meta.url));
 const PACKAGE_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SECRET_KEY = "fsrt_test_abc";
 const KEY_NOT_SET =
-  "FS_SECRET_KEY is not set. Set the business's default secret key on this host " +
-  "(it was shown once when the business was created; " +
+  "FS_SECRET_KEY is not set. Create a secret key with " +
+  "`farthershore backends keys create <business> --for all` and set it on this host " +
+  "(it is shown once; " +
   "`farthershore docs read backend/connect` covers replacing a lost one)";
 const WRONG_PREFIX = "FS_SECRET_KEY must start with fsrt_live_ or fsrt_test_";
 

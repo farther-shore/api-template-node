@@ -161,8 +161,9 @@ function readSecretKey(
   const secretKey = nonEmpty(env[SECRET_KEY_ENV]);
   if (secretKey === undefined) {
     problems.push(
-      `${SECRET_KEY_ENV} is not set. Set the business's default secret key ` +
-        "on this host (it was shown once when the business was created; " +
+      `${SECRET_KEY_ENV} is not set. Create a secret key with ` +
+        "`farthershore backends keys create <business> --for all` and set it on this host " +
+        "(it is shown once; " +
         "`farthershore docs read backend/connect` covers replacing a lost one)",
     );
     return "";
